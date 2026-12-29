@@ -143,7 +143,7 @@ def fetch():
     api = GoogleCalendar(PERSONAL_ID, credentials_path=str(HERE / "credentials.json"),
                          token_path=str(HERE / "token.pickle"))
     timed, all_day = [], []
-    for cal, cal_id in (("personal", PERSONAL_ID), ("work", WORK_ID), ("personal", BLOCKS_ID)):
+    for cal, cal_id in (("personal", PERSONAL_ID), ("work", WORK_ID), ("blocks", BLOCKS_ID)):
         # single_events expands recurring events; without it a class that met
         # 40 times is returned (and counted) once. time_max is exclusive.
         for e in api.get_events(calendar_id=cal_id, time_min=datetime(YEAR, 1, 1),
@@ -174,6 +174,8 @@ def is_gym(ev):
 def categorize(ev):
     if ev["cal"] == "work":
         return "Work"
+    if ev["cal"] == "blocks": 
+        return "Study/Recruiting/Developing"
     # events like "Gym ... w/ Connor" should not be labeled Family/Friends
     if is_gym(ev):
         return "Gym"
