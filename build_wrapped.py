@@ -396,13 +396,14 @@ def main():
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     html = (HERE / "template.html").read_text().replace("__DATA__", payload)
     (HERE / "wrapped.html").write_text(html)
+    (HERE / "index.html").write_text(html)   # same page, for GitHub Pages
 
     totals = Counter()
     for _, a, b, c in data["segments"]:
         totals[CATEGORIES[c]] += (b - a) / 60
     print({k: round(v, 1) for k, v in totals.most_common()}, round(sum(totals.values()), 1))
     report_unknown_names(timed, all_day)
-    print(f"Wrote wrapped.html ({len(html) / 1024:.0f} KB)")
+    print(f"Wrote wrapped.html and index.html ({len(html) / 1024:.0f} KB)")
     return data, timed, all_day
 
 
