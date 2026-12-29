@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Google Calendar Wrapped 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --ink: #1d1f24; --muted: #5f636d; --line: #e4e6ea; --track: #f1f2f5;
+  --c0: #8e24aa; --c1: #e0402f; --c2: #039be5; --c3: #e8a800; --c4: #6f7fd0; --c5: #1fa56c; --c6: #a3a7af;
+  --place: #48506a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #17181c; --ink: #eceef2; --muted: #a0a5b0; --line: #30333b; --track: #22242a;
+    --c0: #b45fcd; --c1: #e5533d; --c2: #1f97dc; --c3: #c98c00; --c4: #7d8be0; --c5: #2aa870; --c6: #6b7079;
+    --place: #a9b3d1;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Commissioner", "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+main, nav > div { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+:focus-visible { outline: 2px solid var(--c2); outline-offset: 2px; border-radius: 4px; }
+nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav > div { display: flex; gap: 24px; height: 48px; align-items: center; overflow-x: auto; }
+nav a { color: var(--muted); text-decoration: none; font-weight: 500; white-space: nowrap; }
+nav a:hover, nav a.on { color: var(--ink); }
+nav a.on { box-shadow: 0 2px 0 var(--ink); }
+header { padding: 56px 0 40px; }
+h1 { font-size: clamp(34px, 5.4vw, 60px); line-height: 1.06; letter-spacing: -.025em; margin: 0 0 16px; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 30px; line-height: 1.15; letter-spacing: -.015em; margin: 0 0 8px; }
+h3 { font-size: 16px; margin: 0 0 10px; font-weight: 600; }
+.lead { font-size: 19px; color: var(--muted); margin: 0; text-wrap: pretty; }
+.lead b { color: var(--ink); font-weight: 600; }
+section { padding: 0 0 88px; }
+.note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+/* controls */
+.controls { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 22px 0 16px; align-items: center; }
+.seg { display: flex; flex-wrap: wrap; gap: 2px; }
+.seg button { padding: 5px 11px; border-radius: 6px; font-size: 14px; color: var(--muted); }
+.seg button:hover { background: var(--track); color: var(--ink); }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+
+/* time */
+#share { display: flex; gap: 2px; height: 28px; }
+#share div { border-radius: 4px; min-width: 2px; color: #fff; font-size: 13px; font-weight: 600; line-height: 28px; padding-left: 8px; white-space: nowrap; transition: flex-grow .35s, opacity .2s; }
+#share div.tight { padding: 0; }
+#share .dark { color: #14151a; }
+#key { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 12px 0 22px -8px; }
+#key button { display: grid; grid-template-columns: 10px auto; column-gap: 8px; align-items: center; padding: 5px 10px 5px 8px; border-radius: 6px; }
+#key button:hover { background: var(--track); }
+#key button[aria-pressed=true] { background: var(--track); box-shadow: inset 0 0 0 1.5px var(--ink); }
+#key i { width: 10px; height: 10px; border-radius: 3px; }
+#key span { font-size: 14px; }
+#key small { grid-column: 2; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+#year { display: block; width: 100%; min-width: 700px; height: 430px; touch-action: pan-x pan-y; }
+.year-wrap { position: relative; }
+
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 6px 24px rgb(0 0 0 / .16); border-radius: 8px; padding: 9px 12px; font-size: 13px; min-width: 130px; max-width: 280px; }
+#tip[hidden] { display: none; }
+#tip p { margin: 0 0 2px; color: var(--muted); }
+#tip div { display: flex; gap: 8px; align-items: center; }
+#tip div i { width: 12px; height: 3px; border-radius: 2px; }
+#tip div b { font-variant-numeric: tabular-nums; }
+
+details { margin-top: 16px; font-size: 14px; }
+summary { cursor: pointer; color: var(--muted); }
+table { border-collapse: collapse; margin: 10px auto 0; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 12px 5px 0; text-align: right; border-bottom: 1px solid var(--line); font-weight: 400; }
+th:first-child { text-align: left; }
+thead th { color: var(--muted); }
+
+/* gym */
+.facts { display: flex; flex-wrap: wrap; gap: 14px 44px; margin: 24px 0 30px; }
+.facts div { display: flex; flex-direction: column; }
+.facts b { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; font-weight: 600; }
+.facts span { color: var(--muted); font-size: 14px; }
+#gymcal { display: grid; grid-template-columns: 36px repeat(53, minmax(9px, 1fr)) 150px; gap: 3px; min-width: 860px; align-items: center; }
+#gymcal .cell { aspect-ratio: 1; border-radius: 3px; background: var(--track); }
+#gymcal .cell.none { background: none; }
+#gymcal .lab { font-size: 12px; color: var(--muted); white-space: nowrap; }
+#gymcal .wd { display: flex; align-items: center; gap: 8px; padding-left: 16px; font-size: 13px; }
+#gymcal .wd i { height: 12px; border-radius: 0 4px 4px 0; background: var(--c4); transition: width .3s; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 56px; margin-top: 36px; }
+.bar { display: grid; grid-template-columns: minmax(0, 200px) 1fr; gap: 12px; align-items: center; width: 100%; padding: 5px 8px; margin-left: -8px; border-radius: 6px; font-size: 15px; }
+.bar:hover { background: var(--track); }
+.bar[aria-pressed=true] { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.bar .fill { display: flex; align-items: center; gap: 8px; }
+.bar .fill i { height: 14px; border-radius: 0 4px 4px 0; background: var(--c4); min-width: 1px; transition: width .3s; }
+.bar .fill, .val { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 14px; }
+.clear { color: var(--muted); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ranked rows */
+.rows { margin-top: 4px; }
+.row, .rowhead { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr) 312px; gap: 20px; align-items: center; width: 100%; }
+.row { padding: 7px 0; border-bottom: 1px solid var(--line); }
+button.row:hover { background: var(--track); }
+.row .who { overflow-wrap: anywhere; line-height: 1.3; }
+.row .who small { color: var(--muted); font-size: 13px; margin-left: 6px; }
+.row .fill { display: flex; align-items: center; gap: 8px; }
+.row .fill i { height: 14px; border-radius: 0 4px 4px 0; background: var(--accent); min-width: 1px; transition: width .3s; }
+.months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; font-size: 12px; color: var(--muted); text-align: center; }
+.months i { height: 20px; border-radius: 3px; background: var(--track); }
+.detail { padding: 12px 0 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.detail b { color: var(--ink); font-weight: 600; }
+.more { margin-top: 14px; font-weight: 600; font-size: 15px; }
+.more:hover { text-decoration: underline; }
+
+@media (max-width: 760px) {
+  header { padding: 36px 0 28px; }
+  section { padding-bottom: 64px; }
+  .two { grid-template-columns: 1fr; }
+  .row, .rowhead { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 6px 14px; }
+  .row .months { grid-column: 1 / -1; }
+  .row .months i { height: 10px; }
+  .rowhead { display: none; }
+  .bar { grid-template-columns: minmax(0, 150px) 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><div>
+  <a href="#time">Time</a><a href="#gym">Gym</a><a href="#places">Places</a><a href="#people">People</a>
+</div></nav>
+<main>
+<header>
+  <h1>My Google Calendar Wrapped 2026</h1>
+  <p class="lead" id="intro"></p>
+  <p class="note" id="intronote">Regard all time calculations as estimates. And, note that time distributions are not fully representative of how I actually spent my time (e.g., I do not always record my work hours).</p>
+</header>
+
+<section id="time">
+  <h2>Where'd all the time go?</h2>
+  <p class="lead">Personal and work calendars combined. Each column is a day, running midnight to midnight.</p>
+  <!-- <p class="note" id="timenote">When events overlap, the shorter one gets the time, so a meeting inside a work block is counted once. All-day events have no hours. Classes and study time are split out of the unlabeled events by title.</p> -->
+  <p class="note" id="timenote">I transferred events from my school calendar to this new personal calendar mid-year, so many events came unlabelled. Gym and Friends/Family events have been converted accordingly, but other events, including Class and Study/Recruiting/Developing events, are mostly inferred by titles. Hence, regard these aggregations as estimation.</p>
+  <div class="controls"><div class="seg" id="monthpick" role="group" aria-label="Zoom to month"></div></div>
+  <div id="share" role="img"></div>
+  <div id="key" role="group" aria-label="Highlight a category"></div>
+  <div class="scroll"><canvas id="year" tabindex="0" role="img" aria-label="Every hour of the year colored by category. Use the left and right arrow keys to read each day; totals are in the table below."></canvas></div>
+  <details><summary>Hours by month</summary><div class="scroll"><table id="timetable"></table></div></details>
+
+</section>
+
+<section id="gym">
+  <h2>Gym</h2>
+  <p class="lead" id="gymlead"></p>
+  <p class="note">Pick a workout or a gym to filter everything in this section. <button class="clear" id="gymclear" hidden>Clear filter</button></p>
+  <div class="facts" id="gymfacts"></div>
+  <div class="scroll"><div id="gymcal"></div></div>
+  <div class="two">
+    <div><h3>Split</h3><div id="gymtypes"></div></div>
+    <div><h3>Gym</h3><div id="gymwhere"></div></div>
+  </div>
+</section>
+
+<section id="places" style="--accent: var(--place)">
+  <h2>Places</h2>
+  <p class="lead" id="placelead"></p>
+  <p class="note" id="placenote"></p>
+  <div class="controls"><div class="seg" id="placekind" role="group" aria-label="Kind of place"></div><div class="seg" id="placemetric" role="group" aria-label="Measure"></div></div>
+  <div class="rows" id="placerows"></div>
+</section>
+
+<section id="people" style="--accent: var(--c0)">
+  <h2>People</h2>
+  <p class="lead" id="peoplelead"></p>
+  <p class="note">Names are pulled or inferred from event titles. Professors and interviewers are left out. Select a name for more details.</p>
+  <!-- <p class="note">Names come from event titles, and a group hangout counts in full for everyone named. Professors and interviewers are left out. Select a name for details. Month shading is relative to that row's own busiest month.</p> -->
+  <div class="controls"><div class="seg" id="peoplemetric" role="group" aria-label="Measure"></div></div>
+  <div class="rows" id="peoplerows"></div>
+</section>
+</main>
+<div id="tip" hidden></div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const sum = a => a.reduce((x, y) => x + y, 0);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const hrs = n => (n > 0 && n < 10 ? (Math.round(n * 10) / 10).toString() : fmt(n)) + ' h';
+const plural = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`;
+const dateOf = d => new Date(D.year, 0, 1 + d);
+const niceDate = d => dateOf(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const weekday = d => (dateOf(d).getDay() + 6) % 7;
+const NDAYS = Math.round((Date.UTC(D.year + 1, 0, 1) - Date.UTC(D.year, 0, 1)) / 864e5);
+const monthStart = [...Array(13)].map((_, m) => Math.round((Date.UTC(D.year, m, 1) - Date.UTC(D.year, 0, 1)) / 864e5));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+// All text goes in through textContent: titles and names are data, not markup
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'style') n.style.cssText = v;
+    else if (k in n) n[k] = v;
+    else n.setAttribute(k, v);
+  }
+  n.append(...kids.filter(k => k != null));
+  return n;
+}
+const strong = t => el('b', { textContent: t });
+
+function picker(host, options, get, set) {
+  const paint = () => host.replaceChildren(...options.map(([value, label]) => {
+    const b = el('button', { textContent: label, onclick: () => {
+      set(value); paint(); host.children[options.findIndex(o => o[0] === value)].focus();
+    } });
+    b.setAttribute('aria-pressed', get() === value);
+    return b;
+  }));
+  paint();
+}
+
+/* tooltip */
+const tip = $('tip');
+function showTip(x, y, title, rows) {
+  tip.replaceChildren(el('p', { textContent: title }), ...rows.map(([value, label, color]) =>
+    el('div', {}, color && el('i', { style: `background:${color}` }), strong(value), el('span', { textContent: label }))));
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.max(8, x + 16 + r.width > innerWidth ? x - r.width - 16 : x + 16) + 'px';
+  tip.style.top = Math.max(8, Math.min(y + 14, innerHeight - r.height - 8)) + 'px';
+}
+const hideTip = () => { tip.hidden = true; };
+function hover(node, title, rows) {
+  node.onpointermove = e => showTip(e.clientX, e.clientY, title, rows);
+  node.onpointerleave = hideTip;
+}
+
+/* ---------- time ---------- */
+const T = { month: null, cat: null, day: null };
+const byDay = [...Array(NDAYS)].map(() => []);
+D.segments.forEach(s => byDay[s[0]].push(s));
+const range = () => T.month == null ? [0, NDAYS] : [monthStart[T.month], monthStart[T.month + 1]];
+function totals(a, b) {
+  const t = D.cats.map(() => 0);
+  for (let d = a; d < b; d++) for (const [, s, e, c] of byDay[d]) t[c] += (e - s) / 60;
+  return t;
+}
+
+function drawShare() {
+  const t = totals(...range()), all = sum(t);
+  const pct = c => all ? t[c] / all * 100 : 0;
+  const share = c => pct(c) > 0 && pct(c) < 1 ? '<1%' : Math.round(pct(c)) + '%';
+  const host = $('share');
+  if (!host.children.length) host.append(...D.cats.map((_, c) => el('div', { style: `background:var(--c${c})`, className: c === 3 || c === 6 ? 'dark' : '' })));
+  [...host.children].forEach((n, c) => {
+    const wide = pct(c) / 100 * host.clientWidth > 48;
+    n.style.flex = `${t[c]} 1 0`;
+    n.style.display = t[c] ? '' : 'none';
+    n.style.opacity = T.cat == null || T.cat === c ? 1 : .25;
+    n.classList.toggle('tight', !wide);
+    n.textContent = wide ? share(c) : '';
+    hover(n, D.cats[c], [[hrs(t[c]), share(c) + ' of logged time', `var(--c${c})`]]);
+  });
+  host.setAttribute('aria-label', D.cats.map((n, c) => `${n} ${hrs(t[c])}, ${share(c)}`).join('; '));
+  $('key').replaceChildren(...D.cats.map((name, c) => {
+    const b = el('button', { onclick: () => { T.cat = T.cat === c ? null : c; drawTime(); $('key').children[c].focus(); } },
+      el('i', { style: `background:var(--c${c})` }), el('span', { textContent: name }),
+      el('small', { textContent: `${hrs(t[c])} · ${share(c)}` }));
+    b.setAttribute('aria-pressed', T.cat === c);
+    return b;
+  }));
+}
+
+const canvas = $('year'), PAD = { l: 44, r: 2, t: 6, b: 26 };
+function drawYear() {
+  const W = canvas.clientWidth, H = canvas.clientHeight, dpr = devicePixelRatio || 1;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const g = canvas.getContext('2d');
+  g.scale(dpr, dpr);
+  const [a, b] = range(), w = (W - PAD.l - PAD.r) / (b - a), h = H - PAD.t - PAD.b;
+  const X = d => PAD.l + (d - a) * w, Y = m => PAD.t + m / 1440 * h;
+  const colors = D.cats.map((_, c) => css(`--c${c}`));
+  g.fillStyle = css('--track'); g.fillRect(PAD.l, PAD.t, W - PAD.l - PAD.r, h);
+  g.font = `12px ${getComputedStyle(document.body).fontFamily}`;
+  const gap = w > 8 ? 2 : w > 2.5 ? .5 : 0;
+  for (let d = a; d < b; d++) for (const [, s, e, c] of byDay[d]) {
+    g.globalAlpha = T.cat == null || T.cat === c ? 1 : .1;
+    g.fillStyle = colors[c];
+    g.fillRect(X(d), Y(s), w - gap, Math.max(1, Y(e) - Y(s) - (w > 8 ? 1 : 0)));
+  }
+  g.globalAlpha = 1;
+  g.textBaseline = 'middle'; g.textAlign = 'right';
+  [[0, '12am'], [360, '6am'], [720, '12pm'], [1080, '6pm'], [1440, '12am']].forEach(([m, t]) => {
+    g.fillStyle = css('--muted'); g.fillText(t, PAD.l - 7, Math.min(Math.max(Y(m), 8), H - PAD.b));
+    g.strokeStyle = css('--bg'); g.globalAlpha = .55; g.lineWidth = 1;
+    if (m % 1440) { g.beginPath(); g.moveTo(PAD.l, Y(m)); g.lineTo(W, Y(m)); g.stroke(); }
+    g.globalAlpha = 1;
+  });
+  g.fillStyle = css('--muted'); g.textBaseline = 'alphabetic';
+  if (T.month == null) {
+    g.textAlign = 'left';
+    MONTHS.forEach((n, m) => {
+      g.fillText(n, X(monthStart[m]) + 3, H - 8);
+      if (m) { g.fillStyle = css('--bg'); g.fillRect(X(monthStart[m]) - 1, PAD.t, 2, h); g.fillStyle = css('--muted'); }
+    });
+  } else {
+    g.textAlign = 'center';
+    for (let d = a; d < b; d++) if (weekday(d) === 0 || w > 40) g.fillText(`${DAYS[weekday(d)]} ${dateOf(d).getDate()}`, X(d) + w / 2, H - 8);
+  }
+  if (T.day != null && T.day >= a && T.day < b) {
+    g.strokeStyle = css('--ink'); g.lineWidth = 1.5;
+    g.strokeRect(X(T.day) - 1, PAD.t, Math.max(w - gap, 2) + 2, h);
+  }
+}
+function readDay(day, x, y) {
+  T.day = day; drawYear();
+  const t = totals(day, day + 1);
+  const rows = t.map((v, c) => [v, c]).filter(r => r[0]).sort((p, q) => q[0] - p[0])
+    .map(([v, c]) => [hrs(v), D.cats[c], `var(--c${c})`]);
+  showTip(x, y, niceDate(day), rows.length ? rows : [['0 h', 'nothing timed']]);
+}
+canvas.onpointermove = e => {
+  const r = canvas.getBoundingClientRect(), [a, b] = range();
+  const day = a + Math.floor((e.clientX - r.left - PAD.l) / (r.width - PAD.l - PAD.r) * (b - a));
+  if (day < a || day >= b) return leaveYear();
+  readDay(day, e.clientX, e.clientY);
+};
+const leaveYear = () => { hideTip(); if (T.day != null) { T.day = null; drawYear(); } };
+canvas.onpointerleave = canvas.onblur = leaveYear;
+canvas.onkeydown = e => {
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  const [a, b] = range(), day = Math.min(b - 1, Math.max(a, T.day == null ? a : T.day + step));
+  const r = canvas.getBoundingClientRect();
+  readDay(day, r.left + PAD.l + (day - a + .5) / (b - a) * (r.width - PAD.l - PAD.r), r.top + 40);
+};
+const drawTime = () => { drawShare(); drawYear(); };
+
+picker($('monthpick'), [[null, 'All year'], ...MONTHS.map((m, i) => [i, m])], () => T.month, v => { T.month = v; drawTime(); });
+$('timetable').append(
+  el('thead', {}, el('tr', {}, el('th', { textContent: 'Month' }), ...D.cats.map(c => el('th', { textContent: c })), el('th', { textContent: 'Total' }))),
+  el('tbody', {}, ...[...MONTHS, 'Year'].map((m, i) => {
+    const t = i < 12 ? totals(monthStart[i], monthStart[i + 1]) : totals(0, NDAYS);
+    return el('tr', {}, el('th', { textContent: m }), ...[...t, sum(t)].map(v => el('td', { textContent: v.toFixed(1) })));
+  })));
+
+/* ---------- gym ---------- */
+const G = { type: null, where: null };
+const gymHits = skip => D.gym.filter(s => (skip === 'type' || !G.type || s.type === G.type) && (skip === 'where' || !G.where || s.where === G.where));
+function weekStreak(sessions) {
+  const first = weekday(0), weeks = new Set(sessions.map(s => Math.floor((s.d + first) / 7)));
+  let best = 0, run = 0;
+  for (let w = 0; w < 54; w++) best = Math.max(best, run = weeks.has(w) ? run + 1 : 0);
+  return best;
+}
+function clock(m) {
+  m = Math.round(m / 5) * 5;
+  const h = Math.floor(m / 60);
+  return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+}
+function gymBars(host, key) {
+  const pool = gymHits(key), all = [...new Set(D.gym.map(s => s[key]).filter(Boolean))];
+  const count = k => D.gym.filter(s => s[key] === k).length;
+  all.sort((a, b) => count(b) - count(a));   // fixed order, so rows do not jump on filter
+  const vals = all.map(k => pool.filter(s => s[key] === k)), max = Math.max(1, ...vals.map(v => v.length));
+  host.replaceChildren(...all.map((k, i) => {
+    const n = vals[i].length;
+    const b = el('button', { className: 'bar', onclick: () => { G[key] = G[key] === k ? null : k; hideTip(); drawGym(); host.children[i].focus(); } },
+      el('span', { textContent: k }),
+      el('span', { className: 'fill' }, el('i', { style: `width:${n / max * 80}%;opacity:${G[key] && G[key] !== k ? .3 : 1}` }), el('span', { textContent: n })));
+    b.setAttribute('aria-pressed', G[key] === k);
+    hover(b, k, [[plural(n, 'session'), ''], [hrs(sum(vals[i].map(s => s.min)) / 60), 'in total']]);
+    return b;
+  }));
+}
+function drawGym() {
+  const S = gymHits(), mins = sum(S.map(s => s.min)), starts = S.map(s => s.at).sort((a, b) => a - b);
+  const fact = (v, l) => el('div', {}, strong(v), el('span', { textContent: l }));
+  $('gymfacts').replaceChildren(
+    fact(fmt(S.length), S.length === 1 ? 'session' : 'sessions'), fact(fmt(mins / 60), 'hours'),
+    fact(S.length ? Math.round(mins / S.length) + ' min' : '–', 'average session'),
+    fact(S.length ? clock(starts[Math.floor(starts.length / 2)]) : '–', 'average start time'),
+    fact(plural(weekStreak(S), 'week'), 'longest streak'));
+  const day = {};
+  S.forEach(s => (day[s.d] ||= []).push(s));
+  const top = Math.max(1, ...Object.values(day).map(v => sum(v.map(s => s.min))));
+  const first = weekday(0), nodes = [], wd = DAYS.map((_, i) => S.filter(s => weekday(s.d) === i).length), wdMax = Math.max(1, ...wd);
+  const labels = {};
+  monthStart.slice(0, 12).forEach((d, m) => { labels[Math.ceil((d + first) / 7)] = MONTHS[m]; });
+  nodes.push(el('span'));
+  for (let w = 0; w < 53; w++) nodes.push(el('span', { className: 'lab', style: 'width:0', textContent: labels[w] || '' }));
+  nodes.push(el('span', { className: 'lab', style: 'padding-left:16px', textContent: 'Sessions by weekday' }));
+  for (let r = 0; r < 7; r++) {
+    nodes.push(el('span', { className: 'lab', textContent: DAYS[r] }));
+    for (let w = 0; w < 53; w++) {
+      const d = w * 7 + r - first;
+      const c = el('span', { className: 'cell' + (d < 0 || d >= NDAYS ? ' none' : '') });
+      if (day[d]) {
+        const m = sum(day[d].map(s => s.min));
+        c.style.background = `color-mix(in oklab, var(--c4) ${Math.round(30 + 70 * m / top)}%, var(--bg))`;
+        hover(c, niceDate(d), day[d].map(s => [s.min + ' min', [s.type, s.where].filter(Boolean).join(', ')]));
+      }
+      nodes.push(c);
+    }
+    nodes.push(el('span', { className: 'wd' }, el('i', { style: `width:${wd[r] / wdMax * 96}px` }), el('span', { textContent: wd[r] })));
+  }
+  $('gymcal').replaceChildren(...nodes);
+  gymBars($('gymtypes'), 'type'); gymBars($('gymwhere'), 'where');
+  $('gymclear').hidden = !G.type && !G.where;
+}
+$('gymclear').onclick = () => { G.type = G.where = null; drawGym(); };
+
+/* ---------- ranked rows (places + people) ---------- */
+function rankedRows(host, rows, { value, months, label, sub, detail, open, unit, state, redraw }) {
+  const sorted = [...rows].sort((a, b) => value(b) - value(a));
+  const max = Math.max(1, ...sorted.map(value)), shown = state.all ? sorted : sorted.slice(0, 12);
+  const head = el('div', { className: 'rowhead' }, el('span'), el('span'), el('div', { className: 'months' }, ...MONTHS.map(m => el('span', { textContent: m }))));
+  const nodes = [head];
+  for (const r of shown) {
+    const peak = Math.max(...months(r)) || 1;
+    const node = el(detail ? 'button' : 'div', { className: 'row' },
+      el('span', { className: 'who' }, r.name, sub(r) ? el('small', { textContent: sub(r) }) : null),
+      el('span', { className: 'fill' }, el('i', { style: `width:${value(r) / max * 72}%` }), el('span', { className: 'val', textContent: label(value(r)) })),
+      el('span', { className: 'months' }, ...months(r).map((v, m) => {
+        const c = el('i', v ? { style: `background:color-mix(in oklab, var(--accent) ${Math.round(22 + 78 * v / peak)}%, var(--bg))` } : {});
+        hover(c, `${r.name}, ${MONTHS[m]}`, [[unit(v), '']]);
+        return c;
+      })));
+    nodes.push(node);
+    if (detail) {
+      const isOpen = open.name === r.name;
+      node.setAttribute('aria-expanded', isOpen);
+      node.onclick = () => {
+        open.name = isOpen ? null : r.name; hideTip(); redraw();
+        [...host.querySelectorAll('button.row')][shown.indexOf(r)]?.focus();
+      };
+      if (isOpen) nodes.push(detail(r));
+    }
+  }
+  if (sorted.length > 12) nodes.push(el('button', { className: 'more', textContent: state.all ? 'Show top 12' : `Show all ${sorted.length}`, onclick: () => { state.all = !state.all; redraw(); } }));
+  host.replaceChildren(...nodes);
+}
+
+const P = { kind: null, metric: 'visits', all: false };
+function drawPlaces() {
+  rankedRows($('placerows'), D.places.rows.filter(r => !P.kind || r.kind === P.kind), {
+    value: r => sum(r[P.metric]), months: r => r[P.metric], sub: r => P.kind ? '' : r.kind, state: P, redraw: drawPlaces,
+    label: v => P.metric === 'hours' ? hrs(v) : fmt(v),
+    unit: v => P.metric === 'hours' ? hrs(v) : plural(v, 'visit') });
+}
+const kinds = [...new Set(D.places.rows.map(r => r.kind))];
+picker($('placekind'), [[null, 'Everywhere'], ...kinds.map(k => [k, k])], () => P.kind, v => { P.kind = v; P.all = false; drawPlaces(); });
+picker($('placemetric'), [['visits', 'By visits'], ['hours', 'By hours']], () => P.metric, v => { P.metric = v; drawPlaces(); });
+
+const H = { metric: 'hours', all: false }, open = { name: null };
+function personDetail(r) {
+  const out = [strong(hrs(r.hours)), ` across ${plural(r.events, 'event')}`, r.allDay ? ` (${r.allDay} all-day, not in the hours).` : '.'];
+  if (r.longest) out.push(' Longest stretch: ', strong(hrs(r.longest.h)), ` starting ${niceDate(r.longest.d)}.`);
+  if (r.overnight >= 5) out.push(' ', strong(hrs(r.overnight)), ' of it fell between midnight and 8am.');
+  if (r.spots.length) out.push(' Usually at ', strong(r.spots.join(', ')), '.');
+  if (r.with.length) out.push(' Often with ', strong(r.with.map(([n, c]) => `${n} (${c})`).join(', ')), '.');
+  return el('div', { className: 'detail' }, ...out);
+}
+function drawPeople() {
+  const isHours = H.metric === 'hours';
+  rankedRows($('peoplerows'), D.people, {
+    value: r => isHours ? r.hours : r.events, months: r => r.months, sub: r => r.group ? 'group' : '',
+    label: v => isHours ? hrs(v) : fmt(v), unit: hrs, detail: personDetail, open, state: H, redraw: drawPeople });
+}
+picker($('peoplemetric'), [['hours', 'By hours'], ['events', 'By events']], () => H.metric, v => { H.metric = v; drawPeople(); });
+
+/* ---------- copy ---------- */
+{
+  const t = totals(0, NDAYS), all = sum(t), one = D.people.filter(p => !p.group);
+  if (D.built < `${D.year}-12-31`) $('timenote').append(` Built ${new Date(D.built + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}; anything already scheduled through December 31 is included.`);
+  $('intro').append(strong(fmt(all) + ' hours'), ` made it onto the calendar, ${Math.round(all / NDAYS / 24 * 100)}% of the year.`);
+
+  const gh = sum(D.gym.map(s => s.min)) / 60;
+  $('gymlead').append('You spent ', strong(`${fmt(gh * 60)} minutes`), ' at the gym this year.');
+  const pl = D.places;
+  $('placelead').append('You visited ', strong(`${fmt(pl.distinct)} different places`), ' in 2026.');
+  $('placenote').textContent = `Based on the ${Math.round(pl.located / pl.events * 100)}% of timed events that have a location. Only places with two or more visits are listed. An outing with several stops counts as a visit to each, with its hours split evenly.`;
+  $('peoplelead').append(strong(fmt(one.length) + ' names'), ' showed up on the personal calendar.');
+}
+
+drawTime(); drawGym(); drawPlaces(); drawPeople();
+// Canvas text does not update by itself once the web font arrives
+document.fonts.load('12px "Commissioner"').then(drawYear, () => {});
+let raf; addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawTime); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawTime);
+const links = [...document.querySelectorAll('nav a')];
+const spy = () => {
+  const y = innerHeight * .4, cur = links.filter(a => document.querySelector(a.hash).getBoundingClientRect().top < y).pop();
+  links.forEach(a => a.classList.toggle('on', a === cur));
+};
+addEventListener('scroll', spy, { passive: true }); spy();
+</script>
+</body>
+</html>
